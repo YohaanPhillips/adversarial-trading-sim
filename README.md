@@ -65,6 +65,10 @@ python -m sim.run_day --steps 20000 --traders 100
 One asset, no exchange fees, no latency, no margin limits, self-trades allowed. The Week 1 market
 contains only noise traders, so it behaves like a random walk. See
 [`docs/simulator_design.md`](docs/simulator_design.md).
+  
+## First observations
+
+I compared 10 and 50 noise traders over 5,000 steps on seeds 1 to 3. With fewer traders, the market traded about 5.28 times less, the average spread was wider (1.97 vs 1.69 ticks), and the book sometimes had no quotes on one side. This shows that when there are fewer traders in the market, there is less buying and selling activity, which makes the market less liquid. The wider spread also means that buying and selling become slightly more expensive. Overall, having more traders helps keep the market active and makes trading easier.. Limitation: three seeds is a small sample, so I treat the price-range difference as a hint, not a result.  
 
 ## Licence
 MIT. Replace `YOUR NAME` in `LICENSE` with your own.
