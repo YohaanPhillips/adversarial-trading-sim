@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional, Tuple
 
 import matplotlib
 
@@ -11,27 +11,49 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def plot_day(history: Dict[str, np.ndarray], path: str, title: str = "Simulated trading day") -> None:
-    steps = np.arange(len(history["mid"]))
-    fig, axes = plt.subplots(3, 1, figsize=(11, 8), sharex=True, gridspec_kw={"height_ratios": [3, 1, 1]})
+def plot_day(
+    history: Dict[str, np.ndarray],
+    path: str,
+    title: str = "Simulated trading day",
+    window: Optional[Tuple[int, int]] = None,
+    dpi: int = 130,
+    figsize: Tuple[float, float] = (11, 8),
+) -> None:
+    """Save a 3-panel plot (price, spread, volume).
+
+    window=(start, end) plots only steps start..end-1. A window of about 400 steps or fewer
+    shows each individual trade price as a dot, which a full-day plot cannot.
+    """
+    n = len(history["mid"])
+    start, end = (0, n) if window is None else window
+    if not (0 <= start < end <= n):
+        raise ValueError(f"window must satisfy 0 <= start < end <= {n}, got {window}")
+    h = {k: v[start:end] for k, v in history.items()}
+    steps = np.arange(start, end)
+    zoomed = (end - start) <= 400
+
+    fig, axes = plt.subplots(3, 1, figsize=figsize, sharex=True, gridspec_kw={"height_ratios": [3, 1, 1]})
 
     ax = axes[0]
-    ax.fill_between(steps, history["best_bid"], history["best_ask"], color="tab:blue", alpha=0.25, label="bid-ask band")
-    ax.plot(steps, history["mid"], color="tab:blue", lw=1.0, label="mid price")
-    ax.step(steps, history["last_price"], color="tab:orange", lw=0.8, where="post", label="last trade")
+    ax.fill_between(steps, h["best_bid"], h["best_ask"], color="tab:blue", alpha=0.25, label="bid-ask band")
+    ax.plot(steps, h["mid"], color="tab:blue", lw=1.0, label="mid price")
+    ax.step(
+        steps, h["last_price"], color="tab:orange", lw=0.9, where="post",
+        marker="." if zoomed else None, ms=5, label="last trade",
+    )
     ax.set_ylabel("price (ticks)")
     ax.set_title(title)
     ax.legend(loc="upper left", fontsize=8)
 
-    spread = history["best_ask"] - history["best_bid"]
-    axes[1].plot(steps, spread, color="tab:green", lw=0.8)
+    spread = h["best_ask"] - h["best_bid"]
+    axes[1].step(steps, spread, color="tab:green", lw=0.8, where="post")
     axes[1].set_ylabel("spread")
 
-    vol = history["volume"]
-    window = max(1, min(50, len(vol)))
-    smooth = np.convolve(vol, np.ones(window) / window, mode="same")
+    vol = h["volume"]
+    window_len = max(1, min(50, len(vol)))
+    smooth = np.convolve(vol, np.ones(window_len) / window_len, mode="same")
     axes[2].bar(steps, vol, color="lightgray", width=1.0)
-    axes[2].plot(steps, smooth, color="tab:red", lw=1.0, label=f"{window}-step average")
+    axes[2].plot(steps, smooth, color="tab:red", lw=1.0, label=f"{window_len}-step average")
     axes[2].set_ylabel("volume")
     axes[2].set_xlabel("step")
     axes[2].legend(loc="upper left", fontsize=8)
@@ -39,5 +61,5 @@ def plot_day(history: Dict[str, np.ndarray], path: str, title: str = "Simulated 
     fig.tight_layout()
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130)
+    fig.savefig(out, dpi=dpi)
     plt.close(fig)

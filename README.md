@@ -54,7 +54,7 @@ python -m sim.run_day --steps 20000 --traders 100
 ## Roadmap
 | Week | Focus |
 |---|---|
-| 1 | Simulator core (this) |
+| 1 | Simulator core (done) |
 | 2 | Believable market (fat tails, volatility clustering), RL environment, baseline traders |
 | 3 | Train the victim |
 | 4-5 | Attacker, fragility score |
@@ -68,7 +68,19 @@ contains only noise traders, so it behaves like a random walk. See
   
 ## First observations
 
-I compared 10 and 50 noise traders over 5,000 steps on seeds 1 to 3. With fewer traders, the market traded about 5.28 times less, the average spread was wider (1.97 vs 1.69 ticks), and the book sometimes had no quotes on one side. This shows that when there are fewer traders in the market, there is less buying and selling activity, which makes the market less liquid. The wider spread also means that buying and selling become slightly more expensive. Overall, having more traders helps keep the market active and makes trading easier.. Limitation: three seeds is a small sample, so I treat the price-range difference as a hint, not a result.  
+I compared 10 and 50 noise traders over 5,000 steps on seeds 1 to 3. With 5 times fewer traders the market traded about 5.3 times less. That is expected by construction, because each noise trader acts at the same rate, so volume scales with the number of traders. The more informative differences were a wider average spread (1.97 vs 1.69 ticks) and moments when one side of the book had no quotes. This suggests a thin market is more expensive to trade in and sometimes has no one to trade with. Limitation: three seeds is a small sample, so I treat the price-range difference as a hint, not a result.
+
+## Related work
+
+Adversarial attacks on trading systems have been studied before. This project does not claim to be the first.
+
+- Miot, *Adversarial trading* (arXiv:2101.03128)
+- *Gray-box Adversarial Attack of Deep Reinforcement Learning-based Trading Agents* (arXiv:2309.14615)
+- Goldblum et al., *Adversarial Attacks on Machine Learning Systems for High-Frequency Trading* (arXiv:2002.09565)
+- Faghan et al., *Adversarial Attacks on Deep Algorithmic Trading Policies* (arXiv:2010.11388)
+- Wang and Wellman, *Market Manipulation: An Adversarial Learning Framework for Detection and Evasion* (IJCAI 2020)
+
+This project aims to provide an open, tested and reproducible simulator with a budget-limited attacker, a fragility score, a measured defence cost and a regime-shift test. These parts are planned, not yet built.
 
 ## Licence
-MIT. Replace `YOUR NAME` in `LICENSE` with your own.
+This project is licensed under the MIT License.
